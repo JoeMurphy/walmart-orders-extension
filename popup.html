@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      width: 340px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      background: #f7f8fa;
+      color: #1a1f36;
+      padding: 20px;
+    }
+    h1 {
+      font-size: 17px;
+      font-weight: 700;
+      color: #1a1f36;
+      margin-bottom: 2px;
+    }
+    .version {
+      font-size: 11px;
+      color: #8f95b2;
+      margin-bottom: 16px;
+    }
+    #status {
+      font-size: 13px;
+      color: #5e6685;
+      background: #fff;
+      border: 1px solid #e3e8ef;
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 16px;
+      min-height: 40px;
+      word-wrap: break-word;
+      line-height: 1.4;
+    }
+    .order-limit {
+      margin-bottom: 14px;
+    }
+    .order-limit label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #5e6685;
+      margin-bottom: 6px;
+    }
+    .order-limit .options {
+      display: flex;
+      gap: 8px;
+    }
+    .order-limit .options button {
+      flex: 1;
+      padding: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid #e3e8ef;
+      border-radius: 8px;
+      cursor: pointer;
+      background: #fff;
+      color: #5e6685;
+      transition: all 0.15s ease;
+    }
+    .order-limit .options button.selected {
+      background: #0071dc;
+      color: #fff;
+      border-color: #0071dc;
+    }
+    .order-limit .options button:hover:not(.selected) {
+      border-color: #0071dc;
+      color: #0071dc;
+    }
+    #startBtn {
+      width: 100%;
+      padding: 11px;
+      font-size: 14px;
+      font-weight: 600;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+      background: #0071dc;
+      color: #fff;
+    }
+    #startBtn:hover { background: #005bb5; }
+    #startBtn:disabled {
+      background: #e3e8ef;
+      color: #8f95b2;
+      cursor: not-allowed;
+    }
+    #stopBtn {
+      display: none;
+      width: 100%;
+      padding: 11px;
+      font-size: 14px;
+      font-weight: 600;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      background: #d63340;
+      color: #fff;
+      margin-top: 8px;
+    }
+    #stopBtn:hover { background: #b82a35; }
+    #reportBtn {
+      width: 100%;
+      padding: 11px;
+      font-size: 14px;
+      font-weight: 600;
+      border: 1px solid #0071dc;
+      border-radius: 8px;
+      cursor: pointer;
+      background: #fff;
+      color: #0071dc;
+      margin-top: 8px;
+      display: none;
+      transition: all 0.15s ease;
+    }
+    #reportBtn:hover { background: #f0f6ff; }
+    .info {
+      margin-top: 14px;
+      font-size: 11px;
+      color: #8f95b2;
+      line-height: 1.5;
+    }
+    .footer-actions {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 12px;
+      font-size: 11px;
+    }
+    .footer-actions a {
+      color: #5e6685;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .footer-actions a:hover { text-decoration: underline; color: #0071dc; }
+    .footer-actions a.danger:hover { color: #d63340; }
+
+    /* Consent modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(26, 31, 54, 0.6);
+      z-index: 9999;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.show { display: flex; }
+    .modal {
+      background: #fff;
+      border: 1px solid #e3e8ef;
+      border-radius: 12px;
+      padding: 16px;
+      max-width: 300px;
+      font-size: 12px;
+      line-height: 1.4;
+      color: #1a1f36;
+      box-shadow: 0 8px 30px rgba(26, 31, 54, 0.12);
+    }
+    .modal h2 {
+      font-size: 14px;
+      font-weight: 700;
+      color: #1a1f36;
+      margin-bottom: 6px;
+    }
+    .modal ul {
+      margin: 6px 0 8px 18px;
+      color: #5e6685;
+    }
+    .modal li { margin-bottom: 2px; }
+    .modal .consent-detail {
+      color: #5e6685;
+    }
+    .modal .actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .modal .actions button {
+      flex: 1;
+      padding: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .modal .accept { background: #0071dc; color: #fff; }
+    .modal .accept:hover { background: #005bb5; }
+    .modal .decline { background: #f7f8fa; color: #5e6685; border: 1px solid #e3e8ef; }
+    .modal .decline:hover { background: #e3e8ef; }
+    .modal .privacy {
+      display: block;
+      margin-top: 8px;
+      font-size: 10px;
+      color: #8f95b2;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <h1>Walmart Purchase Analyzer</h1>
+  <div class="version">v3.2</div>
+  <div id="status">Ready. Navigate to walmart.com/orders and click Analyze.</div>
+  <div class="order-limit">
+    <label>How many orders?</label>
+    <div class="options">
+      <button data-limit="10">10</button>
+      <button data-limit="50" class="selected">50</button>
+      <button data-limit="0">All</button>
+    </div>
+  </div>
+  <button id="startBtn">Analyze My Purchases</button>
+  <button id="stopBtn">Stop</button>
+  <button id="reportBtn">View Spending Report</button>
+  <div class="info">
+    Analyzes in-store, delivery, and pickup orders. Exports to CSV.
+  </div>
+  <div class="footer-actions">
+    <a id="revokeLink">Revoke consent</a>
+    <a id="deleteLink" class="danger">Delete my data</a>
+  </div>
+
+  <div class="modal-backdrop" id="consentModal">
+    <div class="modal">
+      <h2>Before we start</h2>
+      <div class="consent-detail">This extension reads your visible Walmart order history to generate spending insights.</div>
+      <ul>
+        <li>Runs only when you click Analyze</li>
+        <li>Data stays on your device</li>
+        <li>No login credentials are stored</li>
+        <li>Delete your data anytime</li>
+      </ul>
+      <div class="consent-detail">By accepting, you allow this extension to read order details from pages you navigate to on walmart.com.</div>
+      <div class="actions">
+        <button class="decline" id="declineBtn">Decline</button>
+        <button class="accept" id="acceptBtn">Accept &amp; Analyze</button>
+      </div>
+      <span class="privacy">Your data never leaves your browser.</span>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

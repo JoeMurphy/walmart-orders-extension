@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Spending Report — Walmart Purchase Analyzer</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      background: #f7f8fa;
+      color: #1a1f36;
+      min-height: 100vh;
+    }
+
+    /* Top bar */
+    .topbar {
+      background: #fff;
+      border-bottom: 1px solid #e3e8ef;
+      padding: 16px 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .topbar h1 {
+      font-size: 18px;
+      font-weight: 700;
+      color: #1a1f36;
+    }
+    .topbar .meta {
+      font-size: 12px;
+      color: #8f95b2;
+    }
+
+    .wrap {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 28px 32px 48px;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 80px 20px;
+      color: #8f95b2;
+    }
+    .empty-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: #5e6685;
+      margin-bottom: 6px;
+    }
+
+    /* Stat row — varied layout, not identical cards */
+    .stats {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+    .stat-primary {
+      flex: 1.4;
+      background: #0071dc;
+      border-radius: 12px;
+      padding: 22px 24px;
+      color: #fff;
+    }
+    .stat-primary .stat-label {
+      font-size: 12px;
+      font-weight: 500;
+      opacity: 0.8;
+      margin-bottom: 4px;
+    }
+    .stat-primary .stat-value {
+      font-size: 32px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.5px;
+    }
+    .stat-primary .stat-sub {
+      font-size: 13px;
+      opacity: 0.75;
+      margin-top: 4px;
+    }
+    .stat {
+      flex: 1;
+      background: #fff;
+      border: 1px solid #e3e8ef;
+      border-radius: 12px;
+      padding: 22px 20px;
+    }
+    .stat .stat-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: #8f95b2;
+      margin-bottom: 4px;
+    }
+    .stat .stat-value {
+      font-size: 22px;
+      font-weight: 700;
+      color: #1a1f36;
+      font-variant-numeric: tabular-nums;
+    }
+    .stat .stat-sub {
+      font-size: 12px;
+      color: #8f95b2;
+      margin-top: 4px;
+    }
+    .trend-up { color: #d63340; font-weight: 600; }
+    .trend-down { color: #0d7c3e; font-weight: 600; }
+
+    /* Sections */
+    .section {
+      background: #fff;
+      border: 1px solid #e3e8ef;
+      border-radius: 12px;
+      padding: 22px 24px;
+      margin-bottom: 16px;
+    }
+    .section-header {
+      font-size: 14px;
+      font-weight: 700;
+      color: #1a1f36;
+      margin-bottom: 16px;
+    }
+
+    /* Bar chart */
+    .bar-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .bar-row .name {
+      width: 70px;
+      font-size: 12px;
+      color: #5e6685;
+      flex-shrink: 0;
+      text-align: right;
+    }
+    .bar-row .bar-bg {
+      flex: 1;
+      height: 22px;
+      background: #f0f6ff;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .bar-row .bar-fill {
+      height: 100%;
+      background: #0071dc;
+      border-radius: 6px;
+      transition: width 0.3s ease;
+    }
+    .bar-row .amount {
+      width: 80px;
+      text-align: right;
+      font-size: 13px;
+      font-weight: 600;
+      color: #1a1f36;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Table */
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th {
+      text-align: left;
+      padding: 8px 8px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #8f95b2;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      border-bottom: 2px solid #e3e8ef;
+    }
+    td {
+      text-align: left;
+      padding: 10px 8px;
+      border-bottom: 1px solid #f0f2f5;
+      color: #1a1f36;
+    }
+    tr:last-child td { border-bottom: none; }
+    td.num {
+      text-align: right;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+    th.right { text-align: right; }
+
+    /* Rank indicator */
+    .rank {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      margin-right: 8px;
+    }
+    .rank-1 { background: #0071dc; color: #fff; }
+    .rank-2 { background: #f0f6ff; color: #0071dc; }
+    .rank-3 { background: #f0f6ff; color: #0071dc; }
+    .rank-rest { background: #f7f8fa; color: #8f95b2; }
+
+    /* Danger zone */
+    .danger-zone {
+      margin-top: 36px;
+      padding: 18px 24px;
+      border: 1px solid #e3e8ef;
+      border-radius: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .danger-zone .dz-text {
+      font-size: 13px;
+      color: #5e6685;
+    }
+    .danger-zone .dz-label {
+      font-weight: 600;
+      color: #1a1f36;
+      display: block;
+      margin-bottom: 2px;
+    }
+    .danger-zone button {
+      background: #fff;
+      color: #d63340;
+      border: 1px solid #d63340;
+      padding: 8px 18px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .danger-zone button:hover {
+      background: #d63340;
+      color: #fff;
+    }
+
+    @media (max-width: 640px) {
+      .stats { flex-direction: column; }
+      .topbar { padding: 14px 16px; }
+      .wrap { padding: 20px 16px 40px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <h1>Spending Report</h1>
+    <div class="meta" id="meta"></div>
+  </div>
+  <div class="wrap">
+    <div id="content"></div>
+  </div>
+  <script src="report.js"></script>
+</body>
+</html>
